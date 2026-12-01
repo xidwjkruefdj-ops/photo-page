@@ -1,12 +1,50 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图片</title>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10110f">
+<title>STILL IN FRAME / 01</title>
 <style>
-html {background:#111}
-body {margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center}
-img {display:block;max-width:100%;max-height:100vh;max-height:100svh;width:auto;height:auto}
+:root{color-scheme:dark;--ink:#10110f;--white:#f5f1e6;--accent:#e9ff83;--muted:#aaa99e;--line:#ffffff23;--mx:65%;--my:40%}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--white);font:15px/1.5 system-ui,sans-serif;min-width:0;min-height:100svh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at var(--mx) var(--my),#454c29 0,transparent 50%),linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:auto,64px 64px,64px 64px;opacity:.55}
+.wrap{position:relative;width:min(100% - 80px,1320px);margin:auto;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;font:11px/1.4 ui-monospace,monospace;letter-spacing:.14em;color:var(--muted);padding:22px 0}
+header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);padding:18px 0}.brand,.mark{display:flex;align-items:center;gap:10px}.brand{color:var(--white)}.dot{width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 20px #d8ff77a0}.mark{color:var(--accent)}
+main{display:grid;grid-template-columns:.95fr 1fr;align-items:center;column-gap:clamp(24px,6vw,108px);padding:clamp(34px,6vh,76px) 0}
+.intro{min-width:0;animation:rise .72s ease-out both}.eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 21px;color:var(--accent);font:11px/1.4 ui-monospace,monospace;letter-spacing:.22em}.eyebrow:before{content:"";width:28px;height:1px;background:var(--accent)}
+h1{margin:0;font-size:clamp(57px,8vw,132px);line-height:.81;font-weight:920;letter-spacing:-.094em}.outline{display:block;color:transparent;-webkit-text-stroke:1.4px var(--white);margin-top:.11em;white-space:nowrap}
+.caption{display:flex;align-items:center;gap:15px;margin:28px 0 0;color:var(--muted);font-size:12px;letter-spacing:.12em}.caption span{height:1px;width:22px;background:#f05c43}.shot{min-width:0;max-width:580px;width:100%;justify-self:center;animation:rise .9s .1s ease-out both}
+.frame{position:relative;padding:10px;border:1px solid #d5e88b73;box-shadow:0 16px 65px #0008;transition:transform .24s ease-out;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.frame:before,.frame:after{content:"";position:absolute;width:28px;height:28px;z-index:2;pointer-events:none}.frame:before{inset:-2px auto auto -2px;border-top:2px solid var(--accent);border-left:2px solid var(--accent)}.frame:after{inset:auto -2px -2px auto;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent)}
+.viewer{position:relative;display:block;border:0;background:#171a13;padding:0;width:100%;cursor:zoom-in;overflow:hidden;aspect-ratio:1012/1062}.viewer img{display:block;width:100%;height:100%;object-fit:contain}.viewer:after{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(125deg,transparent 28%,#e9ff831c 46%,transparent 61%);transform:translateX(-115%);animation:sweep 1.6s .25s ease-out forwards}.index{position:absolute;top:14px;left:14px;background:#10110fd9;color:var(--accent);padding:6px 8px;font:11px ui-monospace,monospace;letter-spacing:.17em}.zoom{position:absolute;right:14px;bottom:14px;background:#10110fe6;border:1px solid #ffffff4a;padding:8px 11px;color:var(--white);font-size:11px;letter-spacing:.09em}.viewer:hover .zoom{color:var(--ink);background:var(--accent)}.viewer:focus-visible,.close:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.13em}
+dialog{background:#0e0f0d;border:1px solid var(--line);padding:12px;max-width:min(94vw,950px);max-height:94svh;overflow:visible;color:var(--white)}dialog::backdrop{background:#070807ed;backdrop-filter:blur(8px)}dialog img{display:block;max-width:100%;max-height:calc(90svh - 25px);width:auto;height:auto;margin:auto}.close{position:absolute;right:19px;top:19px;background:#10110fee;color:white;border:1px solid #ffffff77;border-radius:50%;width:42px;height:42px;font:23px/1 system-ui;cursor:pointer}
+@keyframes rise{from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}@keyframes sweep{to{transform:translateX(115%)}}
+@media(max-width:760px){.wrap{width:calc(100% - 38px)}header,footer{font-size:9px;padding:15px 0}main{grid-template-columns:1fr;gap:25px;padding:28px 0}.eyebrow{margin-bottom:14px;font-size:10px}h1{font-size:clamp(49px,13vw,98px)}.caption{margin-top:17px}.shot{margin:0;max-width:460px}.frame{padding:7px}figcaption{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;transform:none!important}}
 </style>
-<img src="./photo.jpg" alt="图片">
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><i class="dot" aria-hidden="true"></i> FRAME STUDIO</div><div>PORTRAIT SERIES / 01</div></header>
+<main>
+<section class="intro"><p class="eyebrow">PORTRAIT STUDY</p><h1>STILL<span class="outline">IN FRAME.</span></h1><p class="caption"><span aria-hidden="true"></span> 一帧定格</p></section>
+<figure class="shot"><div class="frame"><button class="viewer" aria-label="放大查看照片" type="button"><img src="./photo.jpg?v=2" width="1012" height="1062" fetchpriority="high" alt="站在阳光下的户外人像"><span class="index" aria-hidden="true">FR—01</span><span class="zoom" aria-hidden="true">＋ 放大</span></button></div><figcaption><span>01 / PORTRAIT</span><span>AVAILABLE LIGHT</span></figcaption></figure>
+</main>
+<footer><span>STILL IN FRAME</span><span class="mark">● FRAME 01</span></footer>
+</div>
+<dialog aria-label="放大照片"><button class="close" type="button" aria-label="关闭">×</button><img alt="站在阳光下的户外人像"></dialog>
+<script>
+const frame=document.querySelector('.frame'), view=document.querySelector('.viewer'), dlg=document.querySelector('dialog');
+view.addEventListener('click',()=>{dlg.querySelector('img').src=view.querySelector('img').currentSrc;dlg.showModal()});
+dlg.querySelector('.close').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
+let raf=0,mx=0,my=0;window.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',mx/innerWidth*100+'%');document.documentElement.style.setProperty('--my',my/innerHeight*100+'%');raf=0})},{passive:true});
+frame.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=frame.getBoundingClientRect();frame.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*5)+'deg');frame.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*5)+'deg')});
+frame.addEventListener('pointerleave',()=>{frame.style.removeProperty('--rx');frame.style.removeProperty('--ry')});
+}
+</script>
+</body>
 </html>
