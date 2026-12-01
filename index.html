@@ -23,19 +23,27 @@ dialog{background:#0e0f0d;border:1px solid var(--line);padding:12px;max-width:mi
 @keyframes rise{from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}@keyframes sweep{to{transform:translateX(115%)}}
 @media(max-width:760px){.wrap{width:calc(100% - 38px)}header,footer{font-size:9px;padding:15px 0}main{grid-template-columns:1fr;gap:25px;padding:28px 0}.eyebrow{margin-bottom:14px;font-size:10px}h1{font-size:clamp(49px,13vw,98px)}.caption{margin-top:17px}.shot{margin:0;max-width:460px}.frame{padding:7px}figcaption{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;transform:none!important}}
+.sound{display:flex;align-items:center;gap:10px;margin-top:22px}.sound-toggle{display:inline-flex;align-items:center;gap:9px;border:1px solid #d5e88b73;background:#1e2217;color:var(--accent);font:12px system-ui,sans-serif;padding:9px 13px;cursor:pointer}.sound-toggle:hover{background:#2d3421}.sound-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.sound-icon{font:11px ui-monospace,monospace}.sound-status{color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><div class="brand"><i class="dot" aria-hidden="true"></i> FRAME STUDIO</div><div>PORTRAIT SERIES / 01</div></header>
 <main>
-<section class="intro"><p class="eyebrow">PORTRAIT STUDY</p><h1>STILL<span class="outline">IN FRAME.</span></h1><p class="caption"><span aria-hidden="true"></span> 一帧定格</p></section>
+<section class="intro"><p class="eyebrow">PORTRAIT STUDY</p><h1>STILL<span class="outline">IN FRAME.</span></h1><p class="caption"><span aria-hidden="true"></span> 一帧定格</p><div class="sound"><button type="button" class="sound-toggle"><span class="sound-icon" aria-hidden="true">▶</span><span class="sound-label">播放声音</span></button><span class="sound-status" aria-live="polite"></span></div></section>
 <figure class="shot"><div class="frame"><button class="viewer" aria-label="放大查看照片" type="button"><img src="./photo.jpg?v=2" width="1012" height="1062" fetchpriority="high" alt="站在阳光下的户外人像"><span class="index" aria-hidden="true">FR—01</span><span class="zoom" aria-hidden="true">＋ 放大</span></button></div><figcaption><span>01 / PORTRAIT</span><span>AVAILABLE LIGHT</span></figcaption></figure>
 </main>
 <footer><span>STILL IN FRAME</span><span class="mark">● FRAME 01</span></footer>
 </div>
+<audio id="intro-audio" src="./intro.mp3?v=3" preload="auto"></audio>
 <dialog aria-label="放大照片"><button class="close" type="button" aria-label="关闭">×</button><img alt="站在阳光下的户外人像"></dialog>
 <script>
+const audio=document.querySelector('#intro-audio'), toggle=document.querySelector('.sound-toggle'), soundLabel=toggle.querySelector('.sound-label'), soundIcon=toggle.querySelector('.sound-icon'), soundStatus=document.querySelector('.sound-status');
+function syncSound(){const playing=!audio.paused&&!audio.ended;soundLabel.textContent=playing?'暂停声音':audio.ended?'重播声音':'播放声音';soundIcon.textContent=playing?'Ⅱ':'▶';}
+async function startSound(auto=false){audio.muted=false;audio.volume=1;try{await audio.play();soundStatus.textContent='';}catch(e){if(e.name==='NotAllowedError'&&auto){soundStatus.textContent='点一下播放';}else if(e.name!=='AbortError'){soundStatus.textContent='声音暂时无法播放';}syncSound();}}
+toggle.addEventListener('click',()=>{if(audio.paused||audio.ended)void startSound();else audio.pause();});
+for(const event of ['play','pause','ended'])audio.addEventListener(event,syncSound);
+void startSound(true);
 const frame=document.querySelector('.frame'), view=document.querySelector('.viewer'), dlg=document.querySelector('dialog');
 view.addEventListener('click',()=>{dlg.querySelector('img').src=view.querySelector('img').currentSrc;dlg.showModal()});
 dlg.querySelector('.close').addEventListener('click',()=>dlg.close());
