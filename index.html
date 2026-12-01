@@ -56,14 +56,21 @@ body.entered .viewer::after{animation:sweep 1.05s .17s ease-out both}
 @keyframes cut{0%{visibility:visible;transform:translateX(-115%) skewX(-12deg)}100%{visibility:visible;transform:translateX(120%) skewX(-12deg)}}
 @media(max-width:760px){.entry-title{font-size:clamp(36px,11vw,65px)}#entry .entry-button::after{bottom:23%}}
 @media(prefers-reduced-motion:reduce){.motion-wipe{display:none}}
+
+.hen-rain{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+.hen-drop{position:absolute;left:var(--left);top:0;width:var(--size);height:auto;filter:drop-shadow(0 6px 6px #0008);opacity:0;animation:hen-fall var(--duration) var(--delay) linear both;will-change:transform}
+@keyframes hen-fall{0%{transform:translate3d(0,-130%,0) rotate(var(--start));opacity:0}8%{opacity:.96}87%{opacity:.96}100%{transform:translate3d(var(--drift),calc(100dvh + 145px),0) rotate(var(--end));opacity:0}}
+.hen-trigger{border-color:#e89364;color:#ffe6b2;background:#282015}.hen-trigger:hover{background:#3b2a16}.sound{flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.hen-drop{display:none}}
 </style>
 </head>
 <body>
+<div class="hen-rain" aria-hidden="true"></div>
 <div class="motion-wipe" aria-hidden="true"></div>
 <div class="wrap">
 <header><div class="brand"><i class="dot" aria-hidden="true"></i> FRAME STUDIO</div><div>PORTRAIT SERIES / 01</div></header>
 <main>
-<section class="intro"><p class="eyebrow">PORTRAIT STUDY</p><h1>STILL<span class="outline">IN FRAME.</span></h1><p class="caption"><span aria-hidden="true"></span> 一帧定格</p><div class="sound"><button type="button" class="sound-toggle"><span class="sound-icon" aria-hidden="true">▶</span><span class="sound-label">播放声音</span></button><span class="sound-status" aria-live="polite"></span></div></section>
+<section class="intro"><p class="eyebrow">PORTRAIT STUDY</p><h1>STILL<span class="outline">IN FRAME.</span></h1><p class="caption"><span aria-hidden="true"></span> 一帧定格</p><div class="sound"><button type="button" class="sound-toggle"><span class="sound-icon" aria-hidden="true">▶</span><span class="sound-label">播放声音</span></button><button type="button" class="sound-toggle hen-trigger" aria-describedby="rain-status">再下一场鸡雨</button><span class="sound-status" id="rain-status" aria-live="polite"></span><span class="sound-status" aria-live="polite"></span></div></section>
 <figure class="shot"><div class="frame"><button class="viewer" aria-label="放大查看照片" type="button"><img src="./photo.jpg?v=2" width="1012" height="1062" fetchpriority="high" alt="站在阳光下的户外人像"><span class="index" aria-hidden="true">FR—01</span><span class="zoom" aria-hidden="true">＋ 放大</span></button></div><figcaption><span>01 / PORTRAIT</span><span>AVAILABLE LIGHT</span></figcaption></figure>
 </main>
 <footer><span>STILL IN FRAME</span><span class="mark">● FRAME 01</span></footer>
@@ -72,16 +79,37 @@ body.entered .viewer::after{animation:sweep 1.05s .17s ease-out both}
 <audio id="intro-audio" src="./intro.mp3?v=3" preload="auto"></audio>
 <dialog aria-label="放大照片"><button class="close" type="button" aria-label="关闭">×</button><img alt="站在阳光下的户外人像"></dialog>
 <script>
-const audio=document.querySelector('#intro-audio'), toggle=document.querySelector('.sound-toggle'), soundLabel=toggle.querySelector('.sound-label'), soundIcon=toggle.querySelector('.sound-icon'), soundStatus=document.querySelector('.sound-status');
+const audio=document.querySelector('#intro-audio'), toggle=document.querySelector('.sound-toggle'), soundLabel=toggle.querySelector('.sound-label'), soundIcon=toggle.querySelector('.sound-icon'), soundStatus=document.querySelector('.sound-status:not(#rain-status)');
 function syncSound(){const playing=!audio.paused&&!audio.ended;soundLabel.textContent=playing?'暂停声音':audio.ended?'重播声音':'播放声音';soundIcon.textContent=playing?'Ⅱ':'▶';}
 async function startSound(){audio.muted=false;audio.volume=1;try{await audio.play();soundStatus.textContent='';}catch(e){if(e.name==='NotAllowedError'){soundStatus.textContent='点一下播放';}else if(e.name!=='AbortError'){soundStatus.textContent='声音暂时无法播放';}syncSound();}}
 toggle.addEventListener('click',()=>{if(audio.paused||audio.ended)void startSound();else audio.pause();});
 for(const event of ['play','pause','ended'])audio.addEventListener(event,syncSound);
+const rain=document.querySelector('.hen-rain'), rainStatus=document.querySelector('#rain-status'), henURL='./hen.webp';
+const preloadedHen=new Image();preloadedHen.src=henURL;
+let rainTimer;
+function dropHens(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ rainStatus.textContent='';
+ clearTimeout(rainTimer);rain.replaceChildren();
+ const narrow=matchMedia('(max-width: 760px)').matches,count=narrow?19:28, fragment=document.createDocumentFragment();
+ for(let i=0;i<count;i++){
+  const h=document.createElement('img'), r=Math.random, size=(narrow?39:51)+r()*(narrow?48:78);
+  h.alt='';h.className='hen-drop';h.src=henURL;h.decoding='async';
+  const values={left:((i%9+.18+r()*.62)/9*95)+'%',size:size+'px',delay:(.28+i*.063+r()*.18)+'s',duration:(1.32+r()*.75)+'s',start:(r()*115-57)+'deg',end:(r()*260-130)+'deg',drift:(r()*160-100)+'px'};
+  for(const [key,value] of Object.entries(values))h.style.setProperty('--'+key,value);
+  fragment.append(h);
+ }
+ rain.append(fragment);rainTimer=setTimeout(()=>rain.replaceChildren(),4700);
+}
+document.querySelector('.hen-trigger').addEventListener('click',()=>{
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){rainStatus.textContent='当前开启了减少动态效果';return;}
+ dropHens();
+});
 const entry=document.querySelector('#entry');
 if(typeof entry.showModal==='function'){
 entry.showModal();
 entry.addEventListener('cancel',e=>e.preventDefault());
-entry.querySelector('button').addEventListener('click',()=>{void startSound();document.body.classList.add('entered');entry.close();toggle.focus({preventScroll:true});},{once:true});
+entry.querySelector('button').addEventListener('click',()=>{void startSound();document.body.classList.add('entered');entry.close();dropHens();toggle.focus({preventScroll:true});},{once:true});
 }
 const frame=document.querySelector('.frame'), view=document.querySelector('.viewer'), dlg=document.querySelector('dialog:not(#entry)');
 view.addEventListener('click',()=>{dlg.querySelector('img').src=view.querySelector('img').currentSrc;dlg.showModal()});
