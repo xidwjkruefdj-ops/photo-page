@@ -62,6 +62,15 @@ body.entered .viewer::after{animation:sweep 1.05s .17s ease-out both}
 @keyframes hen-fall{0%{transform:translate3d(0,-130%,0) rotate(var(--start));opacity:0}8%{opacity:.96}87%{opacity:.96}100%{transform:translate3d(var(--drift),calc(100dvh + 145px),0) rotate(var(--end));opacity:0}}
 .hen-trigger{border-color:#e89364;color:#ffe6b2;background:#282015}.hen-trigger:hover{background:#3b2a16}.sound{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.hen-drop{display:none}}
+/* Continuous portrait push and pull-back */
+body.entered .viewer img{transform-origin:46% 19%;animation:portrait-closeup 5.3s .42s both}
+@keyframes portrait-closeup{
+  0%{transform:scale(1);animation-timing-function:cubic-bezier(.23,.04,.22,1)}
+  37%{transform:translate(3%,13%) scale(2.55);animation-timing-function:linear}
+  68%{transform:translate(3%,13%) scale(2.55);animation-timing-function:cubic-bezier(.35,0,.23,1)}
+  100%{transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){body.entered .viewer img{animation:none!important}}
 </style>
 </head>
 <body>
@@ -76,7 +85,7 @@ body.entered .viewer::after{animation:sweep 1.05s .17s ease-out both}
 <footer><span>STILL IN FRAME</span><span class="mark">● FRAME 01</span></footer>
 </div>
 <dialog id="entry" aria-label="进入网站"><button class="entry-button" type="button" aria-label="点击进入并播放声音" autofocus><span class="entry-content"><span class="entry-index">PORTRAIT SERIES / 01</span><span class="entry-title" aria-hidden="true">STILL IN FRAME.</span><span class="entry-cta">点击进入 <span aria-hidden="true">↗</span></span></span></button></dialog>
-<audio id="intro-audio" src="./intro.mp3?v=3" preload="auto"></audio>
+<audio id="intro-audio" src="./intro-cut.mp3" preload="auto"></audio>
 <dialog aria-label="放大照片"><button class="close" type="button" aria-label="关闭">×</button><img alt="站在阳光下的户外人像"></dialog>
 <script>
 const audio=document.querySelector('#intro-audio'), toggle=document.querySelector('.sound-toggle'), soundLabel=toggle.querySelector('.sound-label'), soundIcon=toggle.querySelector('.sound-icon'), soundStatus=document.querySelector('.sound-status:not(#rain-status)');
