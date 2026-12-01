@@ -34,9 +34,32 @@ dialog{background:#0e0f0d;border:1px solid var(--line);padding:12px;max-width:mi
 .entry-cta{display:inline-flex;align-items:center;gap:9px;margin-top:9px;padding:12px 20px;background:var(--accent);color:#13160c;font-size:14px;font-weight:750;letter-spacing:.06em;box-shadow:0 0 30px #e9ff833b}
 .entry-button:hover .entry-cta,.entry-button:focus-visible .entry-cta{outline:2px solid var(--white);outline-offset:5px}
 .entry-note{color:var(--muted);font-size:11px;letter-spacing:.14em}
+/* Motion pass */
+#entry .entry-button{background:radial-gradient(ellipse at 43% 55%,#333c20,transparent 62%),linear-gradient(148deg,#090a09 20%,#171b11 75%)}
+#entry .entry-button::before{inset:-50%;background:repeating-linear-gradient(111deg,transparent 0 66px,#e9ff8327 67px 69px,transparent 71px 116px,#f05c4355 117px 121px,transparent 122px 200px);transform:translateX(-84px);animation:slip 2.4s cubic-bezier(.2,.8,.1,1) both;mask-image:linear-gradient(90deg,#000 0%,transparent 47%,transparent 59%,#000 100%)}
+#entry .entry-button::after{content:"";position:absolute;inset:auto -12% 13%;height:clamp(17px,4vw,52px);background:#fb6947;transform:rotate(-12deg);z-index:-1;opacity:.77;clip-path:polygon(0 14%,63% 14%,66% 0,100% 0,100% 100%,28% 100%,30% 66%,0 66%);animation:stripe-in .75s cubic-bezier(.12,.8,.2,1) both}
+.entry-title{font-style:italic;text-shadow:5px 6px 0 #252b14;transform:skewX(-6deg);animation:word-hit .66s cubic-bezier(.14,.75,.22,1.15) both}
+.entry-index{align-self:start;border-left:3px solid #fb6947;padding-left:10px}
+.entry-cta{transform:skewX(-8deg);box-shadow:5px 5px 0 #0009}
+.wrap{z-index:1}body::after{content:"";position:fixed;pointer-events:none;inset:0;z-index:0;background:repeating-linear-gradient(126deg,transparent 0 94px,#e9ff831a 95px 97px,transparent 98px 176px);mask-image:linear-gradient(90deg,transparent,#000);opacity:.55}
+.motion-wipe{position:fixed;inset:0;z-index:8;pointer-events:none;visibility:hidden;background:linear-gradient(113deg,#10110f 0 40%,#fb6947 40% 58%,#e9ff83 58% 67%,#151a10 67%);transform:translateX(-115%) skewX(-12deg)}
+body.entered .motion-wipe{animation:cut .68s cubic-bezier(.65,0,.28,1) both}
+body.entered .intro{animation:word-hit .7s .12s cubic-bezier(.16,.8,.22,1.12) both}
+body.entered .shot{animation:panel-hit .74s .09s cubic-bezier(.15,.78,.2,1.1) both}
+body.entered .viewer img{animation:photo-hit .95s .15s cubic-bezier(.13,.77,.2,1) both}
+body.entered .viewer::after{animation:sweep 1.05s .17s ease-out both}
+@keyframes slip{from{transform:translateX(-210px);opacity:.22}to{transform:translateX(0);opacity:1}}
+@keyframes stripe-in{from{transform:translateX(-105%) rotate(-12deg)}to{transform:translateX(0) rotate(-12deg)}}
+@keyframes word-hit{from{opacity:0;transform:translateX(-55px) skewX(-15deg) scale(.93)}to{opacity:1;transform:none}}
+@keyframes panel-hit{0%{opacity:0;transform:translate(65px,13px) rotate(4deg) scale(.94);clip-path:inset(0 0 0 28%)}100%{opacity:1;transform:none;clip-path:inset(-30% -30% -30% -30%)}}
+@keyframes photo-hit{0%{transform:scale(1.24) translateX(2%)}100%{transform:none}}
+@keyframes cut{0%{visibility:visible;transform:translateX(-115%) skewX(-12deg)}100%{visibility:visible;transform:translateX(120%) skewX(-12deg)}}
+@media(max-width:760px){.entry-title{font-size:clamp(36px,11vw,65px)}#entry .entry-button::after{bottom:23%}}
+@media(prefers-reduced-motion:reduce){.motion-wipe{display:none}}
 </style>
 </head>
 <body>
+<div class="motion-wipe" aria-hidden="true"></div>
 <div class="wrap">
 <header><div class="brand"><i class="dot" aria-hidden="true"></i> FRAME STUDIO</div><div>PORTRAIT SERIES / 01</div></header>
 <main>
@@ -58,7 +81,7 @@ const entry=document.querySelector('#entry');
 if(typeof entry.showModal==='function'){
 entry.showModal();
 entry.addEventListener('cancel',e=>e.preventDefault());
-entry.querySelector('button').addEventListener('click',()=>{void startSound();entry.close();toggle.focus({preventScroll:true});},{once:true});
+entry.querySelector('button').addEventListener('click',()=>{void startSound();document.body.classList.add('entered');entry.close();toggle.focus({preventScroll:true});},{once:true});
 }
 const frame=document.querySelector('.frame'), view=document.querySelector('.viewer'), dlg=document.querySelector('dialog:not(#entry)');
 view.addEventListener('click',()=>{dlg.querySelector('img').src=view.querySelector('img').currentSrc;dlg.showModal()});
