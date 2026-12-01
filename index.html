@@ -17,7 +17,7 @@ h1{margin:0;font-size:clamp(57px,8vw,132px);line-height:.81;font-weight:920;lett
 .caption{display:flex;align-items:center;gap:15px;margin:28px 0 0;color:var(--muted);font-size:12px;letter-spacing:.12em}.caption span{height:1px;width:22px;background:#f05c43}.shot{min-width:0;max-width:580px;width:100%;justify-self:center;animation:rise .9s .1s ease-out both}
 .frame{position:relative;padding:10px;border:1px solid #d5e88b73;box-shadow:0 16px 65px #0008;transition:transform .24s ease-out;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .frame:before,.frame:after{content:"";position:absolute;width:28px;height:28px;z-index:2;pointer-events:none}.frame:before{inset:-2px auto auto -2px;border-top:2px solid var(--accent);border-left:2px solid var(--accent)}.frame:after{inset:auto -2px -2px auto;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent)}
-.viewer{position:relative;display:block;border:0;background:#171a13;padding:0;width:100%;cursor:zoom-in;overflow:hidden;aspect-ratio:412/414}.viewer img{display:block;width:100%;height:100%;object-fit:contain}.viewer:after{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(125deg,transparent 28%,#e9ff831c 46%,transparent 61%);transform:translateX(-115%);animation:sweep 1.6s .25s ease-out forwards}.index{position:absolute;top:14px;left:14px;background:#10110fd9;color:var(--accent);padding:6px 8px;font:11px ui-monospace,monospace;letter-spacing:.17em}.zoom{position:absolute;right:14px;bottom:14px;background:#10110fe6;border:1px solid #ffffff4a;padding:8px 11px;color:var(--white);font-size:11px;letter-spacing:.09em}.viewer:hover .zoom{color:var(--ink);background:var(--accent)}.viewer:focus-visible,.close:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.viewer{position:relative;display:block;border:0;background:#171a13;padding:0;width:100%;cursor:zoom-in;overflow:hidden;aspect-ratio:694/1036}.viewer img{display:block;width:100%;height:100%;object-fit:contain}.viewer:after{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(125deg,transparent 28%,#e9ff831c 46%,transparent 61%);transform:translateX(-115%);animation:sweep 1.6s .25s ease-out forwards}.index{position:absolute;top:14px;left:14px;background:#10110fd9;color:var(--accent);padding:6px 8px;font:11px ui-monospace,monospace;letter-spacing:.17em}.zoom{position:absolute;right:14px;bottom:14px;background:#10110fe6;border:1px solid #ffffff4a;padding:8px 11px;color:var(--white);font-size:11px;letter-spacing:.09em}.viewer:hover .zoom{color:var(--ink);background:var(--accent)}.viewer:focus-visible,.close:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.13em}
 dialog{background:#0e0f0d;border:1px solid var(--line);padding:12px;max-width:min(94vw,950px);max-height:94svh;overflow:visible;color:var(--white)}dialog::backdrop{background:#070807ed;backdrop-filter:blur(8px)}dialog img{display:block;max-width:100%;max-height:calc(90svh - 25px);width:auto;height:auto;margin:auto}.close{position:absolute;right:19px;top:19px;background:#10110fee;color:white;border:1px solid #ffffff77;border-radius:50%;width:42px;height:42px;font:23px/1 system-ui;cursor:pointer}
 @keyframes rise{from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}@keyframes sweep{to{transform:translateX(115%)}}
@@ -62,31 +62,46 @@ body.entered .viewer::after{animation:sweep 1.05s .17s ease-out both}
 @keyframes hen-fall{0%{transform:translate3d(0,-130%,0) rotate(var(--start));opacity:0}8%{opacity:.96}87%{opacity:.96}100%{transform:translate3d(var(--drift),calc(100dvh + 145px),0) rotate(var(--end));opacity:0}}
 .hen-trigger{border-color:#e89364;color:#ffe6b2;background:#282015}.hen-trigger:hover{background:#3b2a16}.sound{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.hen-drop{display:none}}
-/* Continuous portrait push and pull-back */
-body.entered .viewer img{transform-origin:55% 55%;animation:portrait-closeup 5.3s .42s both}
-@keyframes portrait-closeup{
-  0%{transform:scale(1);animation-timing-function:cubic-bezier(.23,.04,.22,1)}
-  37%{transform:translate(-5%,-5%) scale(2.18);animation-timing-function:linear}
-  68%{transform:translate(-5%,-5%) scale(2.18);animation-timing-function:cubic-bezier(.35,0,.23,1)}
-  100%{transform:scale(1)}
+/* Loop the camera, light and speed lines after the entry hit. */
+.shot{max-width:min(525px,calc((100svh - 187px)*.67));margin-inline:0}
+body.entered .viewer img{transform-origin:50% 37%;animation:portrait-run 5.8s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+@keyframes portrait-run{
+  0%,100%{transform:translate3d(0,0,0) scale(1.04)}
+  22%{transform:translate3d(-3%,1.6%,0) rotate(-1.1deg) scale(1.55)}
+  41%{transform:translate3d(2%,-1%,0) rotate(.8deg) scale(2.02)}
+  64%{transform:translate3d(3%,1.9%,0) rotate(1.4deg) scale(1.39)}
+  82%{transform:translate3d(-1.8%,-1%,0) rotate(-.5deg) scale(1.66)}
 }
-@media(prefers-reduced-motion:reduce){body.entered .viewer img{animation:none!important}}
+body.entered .viewer::after{animation:sweep 3s linear infinite}
+.speed-field{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.speed-field::before,.speed-field::after{content:"";position:absolute;inset:-20%;opacity:0;mask-image:radial-gradient(ellipse at 64% 47%,transparent 12%,#000 76%);will-change:transform}
+.speed-field::before{background:repeating-linear-gradient(90deg,#0000 0 175px,#ff68594d 195px,#e9ff8382 217px,#0000 220px 280px);background-size:280px 2px;background-repeat:repeat-x;background-position:0 38%;box-shadow:inset 0 0 110px #f331202c}
+.speed-field::after{background:repeating-linear-gradient(0deg,#0000 0 86px,#ff684e38 87px 89px,#0000 90px 177px)}
+body.entered .speed-field::before{opacity:.85;animation:track-fast 1.05s linear infinite}
+body.entered .speed-field::after{opacity:.65;animation:track-wide 2.6s linear infinite}
+@keyframes track-fast{from{transform:rotate(-20deg) translateX(-280px)}to{transform:rotate(-20deg) translateX(0)}}
+@keyframes track-wide{from{transform:rotate(-20deg) translateY(0)}to{transform:rotate(-20deg) translateY(177px)}}
+body.entered .frame{animation:frame-drive 5.8s ease-in-out infinite}
+@keyframes frame-drive{0%,100%{box-shadow:0 16px 65px #0008}40%{box-shadow:0 20px 72px #fa42264f}70%{box-shadow:0 16px 65px #0008}}
+@media (max-width:760px){.shot{max-width:min(460px,calc((100svh - 252px)*.67));min-width:min(100%,225px)}}
+@media(prefers-reduced-motion:reduce){.speed-field{display:none}.viewer::after{display:none}}
 </style>
 </head>
 <body>
+<div class="speed-field" aria-hidden="true"></div>
 <div class="hen-rain" aria-hidden="true"></div>
 <div class="motion-wipe" aria-hidden="true"></div>
 <div class="wrap">
 <header><div class="brand"><i class="dot" aria-hidden="true"></i> FRAME STUDIO</div><div>PORTRAIT SERIES / 01</div></header>
 <main>
 <section class="intro"><p class="eyebrow">PORTRAIT STUDY</p><h1>STILL<span class="outline">IN FRAME.</span></h1><p class="caption"><span aria-hidden="true"></span> 一帧定格</p><div class="sound"><button type="button" class="sound-toggle"><span class="sound-icon" aria-hidden="true">▶</span><span class="sound-label">播放声音</span></button><button type="button" class="sound-toggle hen-trigger" aria-describedby="rain-status">再下场鸡雨和奶蛙</button><span class="sound-status" id="rain-status" aria-live="polite"></span><span class="sound-status" aria-live="polite"></span></div></section>
-<figure class="shot"><div class="frame"><button class="viewer" aria-label="放大查看照片" type="button"><img src="./portrait-v10.png" width="412" height="414" fetchpriority="high" alt="从门后探头的粉发动漫角色"><span class="index" aria-hidden="true">FR—01</span><span class="zoom" aria-hidden="true">＋ 放大</span></button></div><figcaption><span>01 / PORTRAIT</span><span>AVAILABLE LIGHT</span></figcaption></figure>
+<figure class="shot"><div class="frame"><button class="viewer" aria-label="放大查看照片" type="button"><img src="./portrait-v13.jpg" width="694" height="1036" fetchpriority="high" alt="红色背景的人物肖像"><span class="index" aria-hidden="true">FR—01</span><span class="zoom" aria-hidden="true">＋ 放大</span></button></div><figcaption><span>01 / PORTRAIT</span><span>AVAILABLE LIGHT</span></figcaption></figure>
 </main>
 <footer><span>STILL IN FRAME</span><span class="mark">● FRAME 01</span></footer>
 </div>
 <dialog id="entry" aria-label="进入网站"><button class="entry-button" type="button" aria-label="点击进入并播放声音" autofocus><span class="entry-content"><span class="entry-index">PORTRAIT SERIES / 01</span><span class="entry-title" aria-hidden="true">STILL IN FRAME.</span><span class="entry-cta">点击进入 <span aria-hidden="true">↗</span></span></span></button></dialog>
 <audio id="intro-audio" src="./intro-naiwa.mp3" preload="auto"></audio>
-<dialog aria-label="放大照片"><button class="close" type="button" aria-label="关闭">×</button><img alt="从门后探头的粉发动漫角色"></dialog>
+<dialog aria-label="放大照片"><button class="close" type="button" aria-label="关闭">×</button><img alt="红色背景的人物肖像"></dialog>
 <script>
 const audio=document.querySelector('#intro-audio'), toggle=document.querySelector('.sound-toggle'), soundLabel=toggle.querySelector('.sound-label'), soundIcon=toggle.querySelector('.sound-icon'), soundStatus=document.querySelector('.sound-status:not(#rain-status)');
 function syncSound(){const playing=!audio.paused&&!audio.ended;soundLabel.textContent=playing?'暂停声音':audio.ended?'重播声音':'播放声音';soundIcon.textContent=playing?'Ⅱ':'▶';}
@@ -95,7 +110,15 @@ toggle.addEventListener('click',()=>{if(audio.paused||audio.ended)void startSoun
 for(const event of ['play','pause','ended'])audio.addEventListener(event,syncSound);
 const rain=document.querySelector('.hen-rain'), rainStatus=document.querySelector('#rain-status'), henURL='./hen.webp', frogURL='./frog-cheer.webp';
 const preloadedHen=new Image();preloadedHen.src=henURL;const preloadedFrog=new Image();preloadedFrog.src=frogURL;
-let rainTimer;
+let rainTimer, rainLoop;
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+function syncRain(){
+ clearInterval(rainLoop);clearTimeout(rainTimer);rain.replaceChildren();
+ if(document.hidden || motionPreference.matches || !document.body.classList.contains('entered'))return;
+ dropHens();rainLoop=setInterval(dropHens,7200);
+}
+document.addEventListener('visibilitychange',syncRain);
+motionPreference.addEventListener('change',syncRain);
 function dropHens(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  rainStatus.textContent='';
@@ -118,7 +141,7 @@ const entry=document.querySelector('#entry');
 if(typeof entry.showModal==='function'){
 entry.showModal();
 entry.addEventListener('cancel',e=>e.preventDefault());
-entry.querySelector('button').addEventListener('click',()=>{void startSound();document.body.classList.add('entered');entry.close();dropHens();toggle.focus({preventScroll:true});},{once:true});
+entry.querySelector('button').addEventListener('click',()=>{void startSound();document.body.classList.add('entered');entry.close();syncRain();toggle.focus({preventScroll:true});},{once:true});
 }
 const frame=document.querySelector('.frame'), view=document.querySelector('.viewer'), dlg=document.querySelector('dialog:not(#entry)');
 view.addEventListener('click',()=>{dlg.querySelector('img').src=view.querySelector('img').currentSrc;dlg.showModal()});
